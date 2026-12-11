@@ -16,10 +16,11 @@ use Magento\Framework\View\Element\Template;
 /** @var LucideIcons $icons */
 /** @var Template $block */
 /** @var RelayPicker $magewire */
-/** @var HyvaCsp $hyvaCsp */
+/** @var HyvaCsp|null $hyvaCsp */
 
 $icons = $viewModels->require(LucideIcons::class);
 $priceFormatter = $viewModels->require(PriceFormatter::class);
+$hyvaCsp = $hyvaCsp ?? $viewModels->require(HyvaCsp::class);
 ?>
 <div>
     <section
