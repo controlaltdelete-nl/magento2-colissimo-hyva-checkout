@@ -6,7 +6,6 @@ use Hyva\Checkout\ViewModel\Checkout\Formatter as PriceFormatter;
 use Hyva\Theme\Model\ViewModelRegistry;
 use Hyva\Theme\ViewModel\HyvaCsp;
 use Hyva\Theme\ViewModel\LucideIcons;
-use Hyva\Theme\ViewModel\SvgIcons;
 use LaPoste\Colissimo\Block\Selector;
 use Magento\Framework\Escaper;
 use Magento\Framework\View\Element\Template;
@@ -14,7 +13,7 @@ use Magento\Framework\View\Element\Template;
 /** @var Selector $block */
 /** @var Escaper $escaper */
 /** @var ViewModelRegistry $viewModels */
-/** @var SvgIcons $icons */
+/** @var LucideIcons $icons */
 /** @var Template $block */
 /** @var RelayPicker $magewire */
 /** @var HyvaCsp $hyvaCsp */
@@ -30,10 +29,19 @@ $priceFormatter = $viewModels->require(PriceFormatter::class);
         @open-relay-finder-popup.window="openRelayFinderPopup"
         @keydown.window.escape="closeRelayFinderPopup"
     >
-        <div x-show="isLoading" class="flex items-center justify-center p-6">
-            <div class="loader"></div>
+        <div
+            class="z-50 fixed inset-0 flex items-center justify-center bg-white/70 select-none"
+            x-show="isLoading"
+            x-cloak
+            x-transition.opacity.duration.200ms
+        >
+            <div class="flex items-center">
+                <?= $icons->renderHtml('loader-circle', 'animate-spin', 54, 54, ['aria-hidden' => 'true']) ?>
 
-            <?= $block->getChildHtml('loading-relay') ?>
+                <div class="ml-10 text-xl">
+                    <?= $escaper->escapeHtml((string)__('Loading...')) ?>
+                </div>
+            </div>
         </div>
 
         <div
