@@ -1,5 +1,6 @@
 import {expect, Page, test} from '@playwright/test';
 import LoadCheckout from '../actions/LoadCheckout';
+import {placeOrderButton, proceedToPaymentButton} from '../actions/CheckoutButtons';
 import {waitForMagewireIdle} from '../actions/WaitForMagewireIdle';
 import {closePickupPointPicker, selectColissimoPickupRetrait} from '../actions/PickupPointPicker';
 import {storeViewDefault, storeViewOnepage} from '../../../playwright.config';
@@ -30,7 +31,7 @@ test('Can go to payment page with another shipping method after browsing pickup 
     await browsePickupPointsWithoutSelecting(page);
     await selectFlatRateShippingMethod(page);
 
-    await page.getByRole('button', { name: 'Proceed to Vérification &' }).click();
+    await proceedToPaymentButton(page).click();
     await page.waitForSelector('.loading-mask', { state: 'hidden', timeout: 30000 });
 
     await expect(page.getByRole('group', { name: 'Mode de paiement' })).toBeVisible({ timeout: 30000 });
@@ -52,7 +53,7 @@ test('Can place an order with another shipping method after browsing pickup poin
     const isPickupPointRequiredMessageShown = page.getByText(pickupPointRequiredMessage)
         .waitFor({ state: 'visible', timeout: 10000 })
         .then(() => true, () => false);
-    await page.getByRole('button', { name: 'Passez la commande' }).click();
+    await placeOrderButton(page).click();
 
     expect(await isPickupPointRequiredMessageShown).toBe(false);
     await expect(page).toHaveURL(new RegExp(`checkout/onepage/success`), { timeout: 30000 });
