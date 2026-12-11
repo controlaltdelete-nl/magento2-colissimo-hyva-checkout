@@ -16,13 +16,17 @@ class ColissimoPr extends Component implements EvaluationInterface
 {
     /** @var array<string, string> */
     protected $listeners = [
-        'relay-point-picked' => 'refresh'
+        'relay-point-picked' => 'rerenderWithSelectedPickupPoint'
     ];
 
     public function __construct(
         private readonly Session $checkoutSession,
         private readonly SelectedPickupPointFactory $selectedPickupPointFactory,
     ) {}
+
+    public function rerenderWithSelectedPickupPoint(): void
+    {
+    }
 
     public function getSelectedPickupPoint(): ?SelectedPickupPoint
     {
