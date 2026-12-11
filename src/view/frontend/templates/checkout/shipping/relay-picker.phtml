@@ -499,9 +499,30 @@ $hyvaCsp = $hyvaCsp ?? $viewModels->require(HyvaCsp::class);
     <?php $hyvaCsp->registerInlineScript() ?>
 
     <script>
+        const SHIPPING_ADDRESS_FORM_SELECTOR = 'form[wire\\:id="checkout.shipping-details.address-form"]'
+
+        /**
+         * Hyvä Checkout 3 dropped the wire:auto-save directive: a plain wire:model is deferred, so an
+         * address the customer edits never reaches the quote until the step is left. Submitting the form
+         * flushes it and dispatches shipping_address_saved, which refreshes the pickup points. On
+         * Checkout 1.3 the form auto-saves and exposes no submit(), so there is nothing to flush.
+         */
+        async function saveShippingAddress() {
+            const form = document.querySelector(SHIPPING_ADDRESS_FORM_SELECTOR)
+            const component = form ? Alpine.$data(form) : null
+
+            if (typeof component?.$wire?.submit !== 'function') {
+                return
+            }
+
+            await component.validate?.().catch(() => {})
+            await component.$wire.submit().catch(() => {})
+        }
+
         function colissimoRelayFinderLink() {
             return {
-                openLink() {
+                async openLink() {
+                    await saveShippingAddress()
                     this.$dispatch('open-relay-finder-popup')
                 }
             }
