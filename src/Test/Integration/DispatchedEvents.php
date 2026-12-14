@@ -8,8 +8,9 @@ use Magewirephp\Magewire\Component;
 use Magewirephp\Magewire\Features\SupportEvents\Event;
 
 /**
- * Magewire 2 queued browser events on the component, Magewire 3 pushes every dispatched event
- * into a data store and leaves that queue empty.
+ * A dispatched browser event has moved twice: Magewire 2 kept it on the component, 3.7 forwarded
+ * it into the data store and 3.8 put it back on the component for the v1bc compatibility layer to
+ * deliver. Collect from both places rather than deciding on the version.
  */
 class DispatchedEvents
 {
@@ -18,17 +19,22 @@ class DispatchedEvents
     /** @return array<int, string> */
     public static function namesOf(Component $component): array
     {
-        if (function_exists(self::MAGEWIRE_THREE_STORE)) {
-            return self::namesFromDataStore($component);
-        }
-
-        return self::namesFromBrowserEventQueue($component);
+        return array_values(
+            array_merge(
+                self::namesFromBrowserEventQueue($component),
+                self::namesFromDataStore($component)
+            )
+        );
     }
 
     /** @return array<int, string> */
     private static function namesFromDataStore(Component $component): array
     {
         $store = self::MAGEWIRE_THREE_STORE;
+
+        if (!function_exists($store)) {
+            return [];
+        }
 
         return array_map(
             static fn (Event $event): string => $event->serialize()['name'],
