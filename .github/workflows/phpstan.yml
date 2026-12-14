@@ -23,11 +23,16 @@ jobs:
         include:
           - NAME: Magento latest
             IMAGE: magento-project-community-edition:latest-sample-data
+            CHECKOUT: '^3.0'
+          - NAME: Magento latest
+            IMAGE: magento-project-community-edition:latest-sample-data
+            CHECKOUT: '^1.3'
 
-    name: PHPStan ${{ matrix.NAME }}
+    name: PHPStan ${{ matrix.NAME }} (Checkout ${{ matrix.CHECKOUT }})
     runs-on: ubuntu-latest
     env:
       IMAGE: ${{ matrix.IMAGE }}
+      HYVA_CHECKOUT_VERSION: ${{ matrix.CHECKOUT }}
       HYVA_SSH_PRIVATE_KEY: ${{ secrets.HYVA_SSH_PRIVATE_KEY }}
       MAGENTO_COMPOSER_USERNAME: ${{ secrets.MAGENTO_COMPOSER_USERNAME }}
       MAGENTO_COMPOSER_PASSWORD: ${{ secrets.MAGENTO_COMPOSER_PASSWORD }}

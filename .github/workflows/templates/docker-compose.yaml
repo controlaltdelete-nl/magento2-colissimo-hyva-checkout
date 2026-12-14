@@ -10,6 +10,7 @@ services:
       - COLISSIMO_ACCOUNT_ID
       - COLISSIMO_ACCOUNT_PASSWORD
       - HYVA_SSH_PRIVATE_KEY
+      - HYVA_CHECKOUT_VERSION
       - GOOGLE_MAPS_API_KEY
     volumes:
       - ../../../magento-logs:/data/var/log
