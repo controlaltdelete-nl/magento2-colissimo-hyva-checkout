@@ -48,15 +48,22 @@ jobs:
         include:
           - NAME: Magento 2.4.7-p10
             IMAGE: magento-project-community-edition:php82-fpm-magento2.4.7-p10-sample-data
+            CHECKOUT: '^3.0'
           - NAME: Magento latest
             IMAGE: magento-project-community-edition:latest-sample-data
+            CHECKOUT: '^3.0'
           - NAME: Mage-OS latest
             IMAGE: mage-os-community-edition:latest-sample-data
+            CHECKOUT: '^3.0'
+          - NAME: Magento latest
+            IMAGE: magento-project-community-edition:latest-sample-data
+            CHECKOUT: '^1.3'
 
-    name: E2E tests ${{ matrix.NAME }}
+    name: E2E tests ${{ matrix.NAME }} (Checkout ${{ matrix.CHECKOUT }})
     runs-on: ubuntu-latest
     env:
       IMAGE: ${{ matrix.IMAGE }}
+      HYVA_CHECKOUT_VERSION: ${{ matrix.CHECKOUT }}
       COLISSIMO_ACCOUNT_ID: ${{ secrets.COLISSIMO_ACCOUNT_ID }}
       COLISSIMO_ACCOUNT_PASSWORD: ${{ secrets.COLISSIMO_ACCOUNT_PASSWORD }}
       HYVA_SSH_PRIVATE_KEY: ${{ secrets.HYVA_SSH_PRIVATE_KEY }}

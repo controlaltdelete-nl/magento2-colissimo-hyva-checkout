@@ -8,6 +8,12 @@ if [ -z "$HYVA_SSH_PRIVATE_KEY" ]; then
     exit 1
 fi
 
+# Check if $HYVA_CHECKOUT_VERSION is set
+if [ -z "$HYVA_CHECKOUT_VERSION" ]; then
+    echo "Variable \$HYVA_CHECKOUT_VERSION is not set"
+    exit 1
+fi
+
 retry_with_backoff() {
     local attempt=1
     until "$@"; do
@@ -38,10 +44,11 @@ composer config repositories.hyva-themes/magento2-default-theme-csp git git@gitl
 composer config repositories.hyva-themes/magento2-compat-module-fallback git git@gitlab.hyva.io:hyva-themes/magento2-compat-module-fallback.git
 composer config repositories.hyva-themes/magento2-order-cancellation-webapi git git@gitlab.hyva.io:hyva-themes/magento2-order-cancellation-webapi.git
 composer config repositories.hyva-themes/hyva-checkout git git@gitlab.hyva.io:hyva-checkout/checkout.git
+composer config repositories.hyva-themes/hyva-checkout-v1bc git git@gitlab.hyva.io:hyva-checkout/checkout-v1bc.git
 composer config repositories.hyva-themes/hyva-compat/magento2-mollie-theme-bundle git git@gitlab.hyva.io:hyva-themes/hyva-compat/magento2-mollie-theme-bundle.git
 composer config repositories.hyva-themes/magento2-base-layout-reset git git@gitlab.hyva.io:hyva-themes/magento2-base-layout-reset.git
 
-retry_with_backoff composer require hyva-themes/magento2-default-theme-csp hyva-themes/magento2-hyva-checkout
+retry_with_backoff composer require hyva-themes/magento2-default-theme-csp "hyva-themes/magento2-hyva-checkout:$HYVA_CHECKOUT_VERSION"
 
 bin/magento setup:upgrade --keep-generated
 

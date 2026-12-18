@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ControlAltDelete\ColissimoHyva\Test\Integration\Magewire\Checkout\Shipping;
 
 use ControlAltDelete\ColissimoHyva\Magewire\Checkout\Shipping\RelayPicker;
+use ControlAltDelete\ColissimoHyva\Test\Integration\DispatchedEvents;
 use ControlAltDelete\ColissimoHyva\Test\Integration\Fake\FakeGetLocationFromGoogleMaps;
 use ControlAltDelete\ColissimoHyva\Test\Integration\Fake\FakeRelaysApi;
 use Magento\Checkout\Model\Session;
@@ -214,7 +215,7 @@ class RelayPickerTest extends TestCase
 
         $relayPicker->openPickerWhenNoPickupPointIsSelected(['code' => 'colissimo_pr']);
 
-        $this->assertSame([['event' => 'open-relay-finder-popup', 'data' => null]], $relayPicker->getBrowserEvents());
+        $this->assertSame(['open-relay-finder-popup'], DispatchedEvents::namesOf($relayPicker));
     }
 
     #[Test]
@@ -224,7 +225,7 @@ class RelayPickerTest extends TestCase
 
         $relayPicker->openPickerWhenNoPickupPointIsSelected(['code' => 'flatrate_flatrate']);
 
-        $this->assertSame([], $relayPicker->getBrowserEvents());
+        $this->assertSame([], DispatchedEvents::namesOf($relayPicker));
     }
 
     #[Test]
@@ -235,7 +236,7 @@ class RelayPickerTest extends TestCase
 
         $relayPicker->openPickerWhenNoPickupPointIsSelected(['code' => 'colissimo_pr']);
 
-        $this->assertSame([], $relayPicker->getBrowserEvents());
+        $this->assertSame([], DispatchedEvents::namesOf($relayPicker));
     }
 
     private function createRelayPicker(

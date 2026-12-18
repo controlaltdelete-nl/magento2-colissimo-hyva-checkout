@@ -145,10 +145,10 @@ class RelayPicker extends Component
         $this->getPickupPoints();
     }
 
-    /** @param array<string, string> $shippingMethod */
-    public function openPickerWhenNoPickupPointIsSelected(array $shippingMethod): void
+    /** @param array<string, string>|string|null $code */
+    public function openPickerWhenNoPickupPointIsSelected(array|string|null $code = null): void
     {
-        if (($shippingMethod['code'] ?? null) !== self::COLISSIMO_PICKUP_METHOD_CODE) {
+        if ($this->resolveSelectedShippingMethodCode($code) !== self::COLISSIMO_PICKUP_METHOD_CODE) {
             return;
         }
 
@@ -156,7 +156,17 @@ class RelayPicker extends Component
             return;
         }
 
-        $this->dispatchBrowserEvent('open-relay-finder-popup');
+        $this->dispatchBrowserEvent('open-relay-finder-popup', []);
+    }
+
+    /** @param array<string, string>|string|null $code */
+    private function resolveSelectedShippingMethodCode(array|string|null $code): ?string
+    {
+        if (is_array($code)) {
+            return $code['code'] ?? null;
+        }
+
+        return $code ?? $this->checkoutSession->getQuote()->getShippingAddress()->getShippingMethod();
     }
 
     public function getStartingLatitude(): float
@@ -210,7 +220,7 @@ class RelayPicker extends Component
 
         $this->checkoutSession->setLpcRelayInformation($relayInformation);
         $this->selectedPickupPointId = $identifiant;
-        $this->dispatchBrowserEvent('close-relay-finder-popup');
+        $this->dispatchBrowserEvent('close-relay-finder-popup', []);
         $this->emit('relay-point-picked');
     }
 
