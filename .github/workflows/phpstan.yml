@@ -57,9 +57,11 @@ jobs:
 
       - name: Upload the code into the docker container
         run: |
+          # -w, not -W: updating transitive dependencies lets composer chase symfony releases
+          # that conflict with the versions locked in the image.
           sed -i '/version/d' ./composer.json && \
           docker cp $(pwd) magento-project-community-edition:/data/extensions/ && \
-          docker exec magento-project-community-edition ./install-composer-package -W controlaltdelete/magento2-colissimo-hyva-checkout:@dev
+          docker exec magento-project-community-edition ./install-composer-package -w controlaltdelete/magento2-colissimo-hyva-checkout:@dev
 
       - name: Activate the extension and compile
         run: |
